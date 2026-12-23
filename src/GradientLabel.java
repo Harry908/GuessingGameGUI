@@ -12,11 +12,12 @@ import javax.swing.JLabel;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 
-// A centered title whose colors slowly move from left to right
+// A centered title whose colors slowly move from left to right.
+// The colors go from cold blue to warm orange, like the hints in the game.
 public class GradientLabel extends JLabel {
 
-    private static final Color FIRST_COLOR = new Color(90, 220, 255);
-    private static final Color SECOND_COLOR = new Color(255, 130, 220);
+    private static final Color FIRST_COLOR = new Color(150, 215, 255);
+    private static final Color SECOND_COLOR = new Color(255, 180, 90);
 
     private static final int FRAME_MILLISECONDS = 40;
     private static final int PIXELS_PER_FRAME = 2;

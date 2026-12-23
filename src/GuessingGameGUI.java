@@ -1,7 +1,6 @@
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -13,7 +12,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.BorderFactory;
-import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -42,7 +40,7 @@ public class GuessingGameGUI {
 
     // Fonts and colors used everywhere, so the look stays consistent
     // (Java uses its default font if Segoe UI is not installed)
-    private static final Font TITLE_FONT = new Font("Segoe UI Black", Font.PLAIN, 28);
+    private static final Font TITLE_FONT = new Font("Segoe UI Black", Font.PLAIN, 44);
     private static final Font NORMAL_FONT = new Font("Segoe UI", Font.PLAIN, 16);
     private static final Font BOLD_FONT = new Font("Segoe UI", Font.BOLD, 16);
 
@@ -58,7 +56,7 @@ public class GuessingGameGUI {
     private static final Color MISTAKE_TOP = new Color(255, 235, 130);
     private static final Color MISTAKE_BOTTOM = new Color(255, 180, 60);
     private static final Color NEUTRAL_TOP = new Color(255, 255, 255);
-    private static final Color NEUTRAL_BOTTOM = new Color(190, 180, 255);
+    private static final Color NEUTRAL_BOTTOM = new Color(185, 200, 225);
 
     private static final Color TEXT_COLOR = new Color(240, 240, 250);
 
@@ -85,8 +83,8 @@ public class GuessingGameGUI {
     private JButton guessButton;
     private AnnouncementLabel hintLabel;
     private HeatBar heatBar;
-    private DefaultListModel<String> historyModel;
-    private JList<String> historyList;
+    private DefaultListModel<GuessRecord> historyModel;
+    private JList<GuessRecord> historyList;
     private JButton playAgainButton;
 
     public static void main(String[] args) {
@@ -137,25 +135,25 @@ public class GuessingGameGUI {
         c.insets = new Insets(8, 0, 8, 0);
         c.fill = GridBagConstraints.HORIZONTAL;
 
-        JLabel title = new GradientLabel("Number Guessing Game", TITLE_FONT);
+        // The title is split over two lines so that it can be large
         c.gridy = 0;
-        panel.add(title, c);
-
-        JLabel intro = new JLabel(
-                "<html><div style='text-align:center'>The computer picks a secret number between 0 and the maximum you choose. "
-                        + "Try to find it before your guesses run out.</div></html>",
-                SwingConstants.CENTER);
-        intro.setFont(NORMAL_FONT);
-        intro.setForeground(TEXT_COLOR);
+        c.insets = new Insets(0, 0, 0, 0);
+        panel.add(new GradientLabel("Number", TITLE_FONT), c);
         c.gridy = 1;
-        c.insets = new Insets(8, 0, 24, 0);
+        c.insets = new Insets(-14, 0, 0, 0);
+        panel.add(new GradientLabel("Guessing Game", TITLE_FONT), c);
+
+        JLabel intro = makeLabel("Find the secret number before your guesses run out.");
+        intro.setHorizontalAlignment(SwingConstants.CENTER);
+        c.gridy = 2;
+        c.insets = new Insets(10, 0, 32, 0);
         panel.add(intro, c);
 
         // One row per setting: label on the left, text field on the right
         c.gridwidth = 1;
         c.insets = new Insets(8, 0, 8, 12);
 
-        c.gridy = 2;
+        c.gridy = 3;
         c.gridx = 0;
         c.weightx = 0;
         panel.add(makeLabel("Maximum number:"), c);
@@ -164,7 +162,7 @@ public class GuessingGameGUI {
         c.weightx = 1;
         panel.add(maxField, c);
 
-        c.gridy = 3;
+        c.gridy = 4;
         c.gridx = 0;
         c.weightx = 0;
         panel.add(makeLabel("Guesses allowed:"), c);
@@ -173,21 +171,22 @@ public class GuessingGameGUI {
         c.weightx = 1;
         panel.add(guessesAllowedField, c);
 
-        setupMessageLabel = new AnnouncementLabel();
-        c.gridy = 4;
+        // Start is the main action, so it gets all the space that Quit does not need
+        startButton = makeButton("Start Game", true);
+        JButton quitButton = makeButton("Quit", false);
+        JPanel buttonRow = makeClearPanel(new BorderLayout(10, 0));
+        buttonRow.add(startButton, BorderLayout.CENTER);
+        buttonRow.add(quitButton, BorderLayout.EAST);
+        c.gridy = 5;
         c.gridx = 0;
         c.gridwidth = 2;
-        c.insets = new Insets(12, 0, 12, 0);
-        panel.add(setupMessageLabel, c);
+        c.insets = new Insets(24, 0, 16, 0);
+        panel.add(buttonRow, c);
 
-        startButton = makeButton("Start Game", true);
-        c.gridy = 5;
-        c.insets = new Insets(8, 60, 8, 60);
-        panel.add(startButton, c);
-
-        JButton quitButton = makeButton("Quit", false);
+        setupMessageLabel = new AnnouncementLabel(false);
         c.gridy = 6;
-        panel.add(quitButton, c);
+        c.insets = new Insets(0, 0, 0, 0);
+        panel.add(setupMessageLabel, c);
 
         // Start Game by button, or by pressing Enter in either field
         ActionListener startListener = new ActionListener() {
@@ -210,56 +209,40 @@ public class GuessingGameGUI {
     }
 
     private JPanel buildGameScreen() {
-        JPanel panel = new GlassPanel(wallpaper, new BorderLayout(0, 12));
+        JPanel panel = new GlassPanel(wallpaper, new BorderLayout(0, 18));
 
-        // Top: range and guess counters
-        JPanel top = makeClearPanel(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
-        c.gridx = 0;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        c.weightx = 1;
-        c.insets = new Insets(2, 0, 2, 0);
-
-        rangeLabel = new GradientLabel(" ", TITLE_FONT);
-        c.gridy = 0;
-        top.add(rangeLabel, c);
-
-        guessesUsedLabel = makeLabel(" ");
-        guessesUsedLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        c.gridy = 1;
-        top.add(guessesUsedLabel, c);
-
-        guessesLeftLabel = makeLabel(" ");
-        guessesLeftLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        guessesLeftLabel.setFont(BOLD_FONT);
-        c.gridy = 2;
-        top.add(guessesLeftLabel, c);
+        // Top: the last guess in very large text, and how close it was
+        JPanel top = makeClearPanel(new BorderLayout(0, 10));
+        hintLabel = new AnnouncementLabel(true);
+        top.add(hintLabel, BorderLayout.CENTER);
+        top.add(buildHeatRow(), BorderLayout.SOUTH);
         panel.add(top, BorderLayout.NORTH);
 
-        // Middle: guess input, hint text, history list
-        JPanel middle = makeClearPanel(new BorderLayout(0, 10));
-
+        // Middle: guess input, counters, history list
         JPanel inputRow = makeClearPanel(new BorderLayout(8, 0));
         guessField = makeTextField("");
         guessButton = makeButton("Guess", true);
         inputRow.add(guessField, BorderLayout.CENTER);
         inputRow.add(guessButton, BorderLayout.EAST);
 
-        hintLabel = new AnnouncementLabel();
+        JPanel counterRow = makeClearPanel(new BorderLayout());
+        rangeLabel = makeLabel(" ");
+        guessesUsedLabel = makeLabel(" ");
+        guessesUsedLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        guessesLeftLabel = makeLabel(" ");
+        guessesLeftLabel.setFont(BOLD_FONT);
+        counterRow.add(rangeLabel, BorderLayout.WEST);
+        counterRow.add(guessesUsedLabel, BorderLayout.CENTER);
+        counterRow.add(guessesLeftLabel, BorderLayout.EAST);
 
-        JPanel inputAndHint = makeClearPanel(new BorderLayout(0, 8));
-        inputAndHint.add(inputRow, BorderLayout.NORTH);
-        inputAndHint.add(hintLabel, BorderLayout.CENTER);
-        inputAndHint.add(buildHeatRow(), BorderLayout.SOUTH);
-        middle.add(inputAndHint, BorderLayout.NORTH);
+        JPanel inputAndCounters = makeClearPanel(new BorderLayout(0, 8));
+        inputAndCounters.add(inputRow, BorderLayout.NORTH);
+        inputAndCounters.add(counterRow, BorderLayout.SOUTH);
 
-        historyModel = new DefaultListModel<String>();
-        JPanel history = makeClearPanel(new BorderLayout(0, 6));
-        JLabel historyTitle = makeLabel("Guess history");
-        historyTitle.setFont(BOLD_FONT);
-        history.add(historyTitle, BorderLayout.NORTH);
-        history.add(buildHistoryList(), BorderLayout.CENTER);
-        middle.add(history, BorderLayout.CENTER);
+        historyModel = new DefaultListModel<GuessRecord>();
+        JPanel middle = makeClearPanel(new BorderLayout(0, 16));
+        middle.add(inputAndCounters, BorderLayout.NORTH);
+        middle.add(buildHistoryList(), BorderLayout.CENTER);
         panel.add(middle, BorderLayout.CENTER);
 
         // Bottom: Play again (only after the game ends) and Quit
@@ -312,23 +295,11 @@ public class GuessingGameGUI {
 
     // The list, its rows and the scroll area are all see-through, so the glass shows behind them
     private JScrollPane buildHistoryList() {
-        DefaultListCellRenderer rowRenderer = new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                    boolean isSelected, boolean cellHasFocus) {
-                // Always draw rows as not selected, because selecting a row does nothing here
-                super.getListCellRendererComponent(list, value, index, false, false);
-                setForeground(colorForHistoryRow(value.toString()));
-                setOpaque(false);
-                return this;
-            }
-        };
-
-        historyList = new JList<String>(historyModel);
-        historyList.setFont(NORMAL_FONT);
+        historyList = new JList<GuessRecord>(historyModel);
         historyList.setFocusable(false);
-        historyList.setCellRenderer(rowRenderer);
-        historyList.setFixedCellHeight(28);
+        historyList.setCellRenderer(new GuessRecordRenderer(BOLD_FONT, NORMAL_FONT, TEXT_COLOR,
+                WARMER_TOP, COLDER_TOP, WIN_BOTTOM));
+        historyList.setFixedCellHeight(30);
         historyList.setOpaque(false);
 
         JScrollPane scroll = new JScrollPane(historyList);
@@ -420,13 +391,14 @@ public class GuessingGameGUI {
 
         // Reset the game screen
         historyModel.clear();
-        hintLabel.clear();
         heatBar.clear();
-        rangeLabel.setText("Guess a number from 0 to " + game.getMax());
+        hintLabel.showNumber("?", "What is my number?", "It is between 0 and " + game.getMax() + ".",
+                NEUTRAL_TOP, NEUTRAL_BOTTOM, false);
+        rangeLabel.setText("0 to " + game.getMax());
         guessField.setText("");
         guessField.setEnabled(true);
         guessButton.setEnabled(true);
-        playAgainButton.setEnabled(false);
+        playAgainButton.setVisible(false);
         updateCounters();
 
         cardLayout.show(wallpaper, GAME_SCREEN);
@@ -462,8 +434,9 @@ public class GuessingGameGUI {
             return;
         }
 
-        historyModel.addElement(game.getNumGuessesTaken() + ".  " + guess + "  -  " + shortResult(response));
-        historyList.ensureIndexIsVisible(historyModel.getSize() - 1);
+        // The newest guess goes to the top, so it can always be seen
+        historyModel.add(0, createRecord(guess, response));
+        historyList.ensureIndexIsVisible(0);
         updateCounters();
 
         if (game.isGameOver()) {
@@ -473,21 +446,21 @@ public class GuessingGameGUI {
                 heatBar.showDifferential(0, game.getMax());
                 int taken = game.getNumGuessesTaken();
                 String guessWord = (taken == 1) ? "guess" : "guesses";
-                hintLabel.popIn("Congratulations!",
-                        "You found " + game.getAnswer() + " in " + taken + " " + guessWord + ".",
-                        WIN_TOP, WIN_BOTTOM);
+                hintLabel.showNumber(String.valueOf(guess), "Congratulations!",
+                        "You found it in " + taken + " " + guessWord + ".",
+                        WIN_TOP, WIN_BOTTOM, false);
                 confettiPane.start();
             } else {
                 heatBar.showDifferential(game.getDifferential(), game.getMax());
-                hintLabel.shake("Game Over!",
-                        "The answer was " + game.getAnswer() + ". You were " + game.getDifferential() + " away.",
-                        LOSE_TOP, LOSE_BOTTOM);
+                hintLabel.showNumber(String.valueOf(game.getAnswer()), "Game Over!",
+                        "This was the answer. You were " + game.getDifferential() + " away.",
+                        LOSE_TOP, LOSE_BOTTOM, true);
             }
             endGame();
         } else {
             // Only the bar is shown during the game: the exact differential would give the answer away
             heatBar.showDifferential(game.getDifferential(), game.getMax());
-            showHint(response);
+            showHint(guess, response);
             guessField.setText("");
             guessField.requestFocusInWindow();
         }
@@ -503,13 +476,14 @@ public class GuessingGameGUI {
     // ------------------------------------------------------------------
 
     private void showMistake(AnnouncementLabel label, String message) {
-        label.shake("Oops!", message, MISTAKE_TOP, MISTAKE_BOTTOM);
+        label.showMistake("Oops!", message, MISTAKE_TOP, MISTAKE_BOTTOM);
     }
 
     // The first line of the response is the headline ("Too High" or "Too low").
     // The second line ("Getting Warmer" or "Getting Colder") is missing if the distance did not change.
-    private void showHint(String response) {
+    private void showHint(int guess, String response) {
         String[] lines = response.split("\n");
+        String number = String.valueOf(guess);
         String headline = lines[0] + "!";
         String detail = "";
         if (lines.length > 1) {
@@ -517,19 +491,19 @@ public class GuessingGameGUI {
         }
 
         if (response.contains("Getting Warmer")) {
-            hintLabel.popIn(headline, detail, WARMER_TOP, WARMER_BOTTOM);
+            hintLabel.showNumber(number, headline, detail, WARMER_TOP, WARMER_BOTTOM, false);
         } else if (response.contains("Getting Colder")) {
-            hintLabel.popIn(headline, detail, COLDER_TOP, COLDER_BOTTOM);
+            hintLabel.showNumber(number, headline, detail, COLDER_TOP, COLDER_BOTTOM, false);
         } else {
-            hintLabel.popIn(headline, detail, NEUTRAL_TOP, NEUTRAL_BOTTOM);
+            hintLabel.showNumber(number, headline, detail, NEUTRAL_TOP, NEUTRAL_BOTTOM, false);
         }
     }
 
     private void updateCounters() {
         int used = game.getNumGuessesTaken();
         int left = game.getMaxGuessesAllowed() - used;
-        guessesUsedLabel.setText("Guesses used: " + used + " of " + game.getMaxGuessesAllowed());
-        guessesLeftLabel.setText("Guesses left: " + left);
+        guessesUsedLabel.setText("Guesses used: " + used);
+        guessesLeftLabel.setText("Left: " + left);
         // Warn the player when only one guess is left
         guessesLeftLabel.setForeground(left <= 1 ? LOSE_TOP : TEXT_COLOR);
     }
@@ -538,36 +512,24 @@ public class GuessingGameGUI {
     private void endGame() {
         guessField.setEnabled(false);
         guessButton.setEnabled(false);
-        playAgainButton.setEnabled(true);
+        playAgainButton.setVisible(true);
         frame.getRootPane().setDefaultButton(playAgainButton);
         playAgainButton.requestFocusInWindow();
     }
 
-    // Only the first line of the response, plus the warmer/colder line if there is one.
-    // This keeps the history list short even when the game over message is long.
-    private String shortResult(String response) {
-        String[] lines = response.split("\n");
-        String result = lines[0];
-        if (lines.length > 1 && lines[1].startsWith("Getting")) {
-            result = result + ", " + lines[1];
+    // Turn the response text into one history row
+    private GuessRecord createRecord(int guess, String response) {
+        String result = response.split("\n")[0];
+        if (result.equals("Congratulation")) {
+            result = "Correct";
         }
-        if (response.contains("Game Over")) {
-            result = result + "  (last guess)";
-        }
-        return result;
-    }
 
-    // History rows use the same colors as the announcements
-    private Color colorForHistoryRow(String row) {
-        if (row.contains("Congratulation")) {
-            return WIN_BOTTOM;
+        String change = "";
+        if (response.contains("Getting Warmer")) {
+            change = "Warmer";
+        } else if (response.contains("Getting Colder")) {
+            change = "Colder";
         }
-        if (row.contains("Getting Warmer")) {
-            return WARMER_TOP;
-        }
-        if (row.contains("Getting Colder")) {
-            return COLDER_TOP;
-        }
-        return TEXT_COLOR;
+        return new GuessRecord(guess, result, change);
     }
 }

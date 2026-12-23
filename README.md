@@ -110,6 +110,7 @@ flowchart TD
     Game -->|"response text, getters"| GUI
     GUI --> Text["GradientLabel, AnnouncementLabel"]
     GUI --> Effects["HeatBar, ConfettiPane"]
+    GUI --> History["GuessRecord, GuessRecordRenderer"]
     GUI --> Controls["RoundedTextField, ThinScrollBarUI"]
     GUI --> Glass["GlassPanel, GlassButton"]
     Glass --> Painter[GlassPainter]
@@ -127,7 +128,9 @@ flowchart TD
 | `RoundedTextField` | Text field with round ends and a focus outline |
 | `ThinScrollBarUI` | Thin scroll bar for the guess history |
 | `GradientLabel` | Title with slowly moving colors |
-| `AnnouncementLabel` | Headline and detail text that pops in or shakes |
+| `AnnouncementLabel` | The last guess in very large text, with the hint below it; it pops in or shakes |
+| `GuessRecord` | The data of one history row |
+| `GuessRecordRenderer` | Draws one history row in three columns |
 | `HeatBar` | Cold to hot bar for the last guess |
 | `ConfettiPane` | Confetti layer above the window after a win |
 
@@ -148,7 +151,16 @@ stateDiagram-v2
 ```
 
 Playing, Won and Lost are all shown on the game screen. Quit is available on both
-screens and closes the program.
+screens and closes the program. Play again appears only after the game ends.
+
+### Visual rules
+
+- The last guess is the largest thing on the game screen. After a loss it is
+  replaced by the answer.
+- Blue always means cold and orange or red always means hot: in the title, the large
+  number, the heat bar and the history.
+- The history has fixed columns, so guesses are easy to compare. The newest is on top.
+- Only the main action on a screen is a blue button.
 
 ## 4. Handling a guess
 
@@ -229,7 +241,7 @@ extra threads or locks are needed.
 | Animation | Runs |
 |---|---|
 | Title colors | All the time |
-| Announcement pop or shake | 450 milliseconds after each message |
+| Large number and hint pop or shake | 450 milliseconds after each message |
 | Heat bar | Until it reaches the new value |
 | Confetti | Until all pieces have fallen, or Play again is clicked |
 
@@ -258,7 +270,8 @@ change:
 | Maximum of 0, guess 0 | Win with confetti and a full heat bar |
 | Use all guesses without finding the answer | Loss, the answer is shown, input is locked |
 | Play again | Back to setup, and the next game starts empty |
-| More guesses than fit in the history | The list scrolls to the newest guess |
+| More guesses than fit in the history | The newest guess is on top, older ones can be scrolled |
+| Maximum of 1,000,000,000 in the smallest window | All digits fit |
 
 ## 11. Known limits and possible next steps
 
