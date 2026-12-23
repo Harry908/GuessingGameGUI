@@ -10,6 +10,10 @@ The liquid glass look is drawn with plain Swing:
 - `GlassPainter` draws one piece of glass: blur, bent edge, tint, and bright rim.
 - `GlassPanel` and `GlassButton` use `GlassPainter` as their background.
 - `RoundedTextField` and `ThinScrollBarUI` match the same style.
+- `GradientLabel` draws the titles with slowly moving colors.
+- `AnnouncementLabel` shows the hints and results, which pop in or shake.
+- `HeatBar` shows how close the last guess was, from cold to hot.
+- `ConfettiPane` drops confetti over the window after a win.
 
 Requirements: JDK 8 or newer. No other libraries.
 

@@ -1,0 +1,66 @@
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+import javax.swing.JLabel;
+import javax.swing.SwingConstants;
+import javax.swing.Timer;
+
+// A centered title whose colors slowly move from left to right
+public class GradientLabel extends JLabel {
+
+    private static final Color FIRST_COLOR = new Color(90, 220, 255);
+    private static final Color SECOND_COLOR = new Color(255, 130, 220);
+
+    private static final int FRAME_MILLISECONDS = 40;
+    private static final int PIXELS_PER_FRAME = 2;
+
+    // Length of one color change. The colors repeat after two of them.
+    private static final int GRADIENT_LENGTH = 220;
+
+    private int colorPosition = 0;
+
+    public GradientLabel(String text, Font font) {
+        super(text, SwingConstants.CENTER);
+        setFont(font);
+
+        Timer timer = new Timer(FRAME_MILLISECONDS, new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                colorPosition = (colorPosition + PIXELS_PER_FRAME) % (2 * GRADIENT_LENGTH);
+                repaint();
+            }
+        });
+        timer.start();
+    }
+
+    @Override
+    protected void paintComponent(Graphics graphics) {
+        Graphics2D g = (Graphics2D) graphics.create();
+        g.setPaint(new GradientPaint(colorPosition, 0, FIRST_COLOR,
+                colorPosition + GRADIENT_LENGTH, 0, SECOND_COLOR, true));
+        int baseline = (getHeight() - getFontMetrics(getFont()).getHeight()) / 2
+                + getFontMetrics(getFont()).getAscent();
+        drawCenteredText(g, getText(), getFont(), getWidth(), baseline);
+        g.dispose();
+    }
+
+    // Draw one line of text in the middle. Text that is too wide gets a smaller font.
+    public static void drawCenteredText(Graphics2D g, String text, Font font, int availableWidth, int baseline) {
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        FontMetrics metrics = g.getFontMetrics(font);
+        if (metrics.stringWidth(text) > availableWidth) {
+            float smallerSize = font.getSize2D() * availableWidth / metrics.stringWidth(text);
+            font = font.deriveFont(smallerSize);
+            metrics = g.getFontMetrics(font);
+        }
+        g.setFont(font);
+        g.drawString(text, (availableWidth - metrics.stringWidth(text)) / 2, baseline);
+    }
+}
