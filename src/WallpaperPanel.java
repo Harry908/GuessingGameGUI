@@ -51,7 +51,7 @@ public class WallpaperPanel extends JPanel {
         // Circle positions and sizes are percentages of the window size
         drawCircle(g, width, height, 5, 12, 75, new Color(20, 110, 150), new Color(15, 40, 120));
         drawCircle(g, width, height, 95, 30, 65, new Color(100, 50, 180), new Color(45, 25, 110));
-        drawCircle(g, width, height, 5, 80, 70, new Color(150, 40, 110), new Color(70, 25, 110));
+        drawCircle(g, width, height, 5, 80, 70, new Color(200, 136, 75), new Color(10, 34, 80, 206));
         drawCircle(g, width, height, 92, 92, 70, new Color(170, 80, 50), new Color(110, 30, 60));
 
         g.dispose();
