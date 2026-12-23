@@ -27,6 +27,24 @@ javac -d out src/*.java
 java -cp out GuessingGameGUI
 ```
 
+## Make a portable version for Windows
+
+This makes a folder with an `.exe` and its own copy of Java, so the player does not
+need to install anything. It needs JDK 14 or newer for `jpackage`. Change the path
+below if your JDK 17 is somewhere else. Run these commands in PowerShell, and delete
+an old `dist` folder first.
+
+```powershell
+mkdir dist\classes, dist\jar
+javac -encoding UTF-8 -d dist\classes src\*.java
+jar cfe dist\jar\GuessingGame.jar GuessingGameGUI -C dist\classes .
+& "C:\Program Files\Java\jdk-17.0.2\bin\jpackage.exe" --type app-image --name GuessingGame --app-version 1.0.0 --input dist\jar --main-jar GuessingGame.jar --main-class GuessingGameGUI --add-modules java.desktop --dest dist
+Compress-Archive dist\GuessingGame dist\GuessingGame-1.0.0-windows.zip
+```
+
+Compile with JDK 8 if the `.jar` should also run on Java 8. To play, unzip the file
+and open `GuessingGame.exe`. Keep the `app` and `runtime` folders next to it.
+
 ## How to play
 
 1. On the setup screen, enter the maximum number (0 or more) and the number of
