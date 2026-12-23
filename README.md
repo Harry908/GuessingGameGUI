@@ -4,16 +4,7 @@ A desktop version of the console number guessing game. The game rules are in
 `src/GuessingGame.java` (unchanged from the homework). The window is in
 `src/GuessingGameGUI.java`.
 
-The liquid glass look is drawn with plain Swing:
-
-- `WallpaperPanel` draws the colorful background and a blurred copy of it.
-- `GlassPainter` draws one piece of glass: blur, bent edge, tint, and bright rim.
-- `GlassPanel` and `GlassButton` use `GlassPainter` as their background.
-- `RoundedTextField` and `ThinScrollBarUI` match the same style.
-- `GradientLabel` draws the titles with slowly moving colors.
-- `AnnouncementLabel` shows the hints and results, which pop in or shake.
-- `HeatBar` shows how close the last guess was, from cold to hot.
-- `ConfettiPane` drops confetti over the window after a win.
+How it is built is explained in the [Technical Design Document](#technical-design-document) below.
 
 Requirements: JDK 8 or newer. No other libraries.
 
@@ -42,3 +33,199 @@ java -cp out GuessingGameGUI
    also not counted.
 3. When the game ends, the result is shown (the answer is revealed on a loss).
    Click Play again to return to the setup screen, or Quit to close the program.
+
+# Technical Design Document
+
+## 1. Overview
+
+The computer picks a secret number from 0 to a maximum chosen by the player. The
+player has a limited number of guesses to find it. After each wrong guess the game
+says if the guess was too high or too low, and if it was warmer or colder than the
+guess before.
+
+The rules come from a console homework project. This project adds a desktop window
+without changing the rules class.
+
+### Goals
+
+- Keep the public behavior of `GuessingGame` unchanged.
+- Never crash on bad input; show a clear message instead.
+- Keep game rules, input handling and drawing in separate classes.
+- Use only the Java 8 standard library.
+
+### Out of scope
+
+- Saving scores or settings after the program closes
+- Several players or network play
+- Languages other than English
+
+## 2. Architecture
+
+`GuessingGame` holds the rules and knows nothing about the window.
+`GuessingGameGUI` reads input, calls the game, and tells the visual parts what to
+show. The visual parts know nothing about the rules.
+
+```mermaid
+flowchart TD
+    Player([Player]) --> GUI[GuessingGameGUI]
+    GUI -->|"newGame, guess"| Game[GuessingGame]
+    Game -->|"response text, getters"| GUI
+    GUI --> Text["GradientLabel, AnnouncementLabel"]
+    GUI --> Effects["HeatBar, ConfettiPane"]
+    GUI --> Controls["RoundedTextField, ThinScrollBarUI"]
+    GUI --> Glass["GlassPanel, GlassButton"]
+    Glass --> Painter[GlassPainter]
+    Painter -->|"blurred picture"| Wallpaper[WallpaperPanel]
+```
+
+| Class | Responsibility |
+|---|---|
+| `GuessingGame` | Secret number, guess checking, warmer or colder, game over |
+| `GuessingGameGUI` | Builds both screens, checks input, handles events, contains `main` |
+| `WallpaperPanel` | Draws the background and keeps a blurred copy of it |
+| `GlassPainter` | Draws one piece of glass: blur, bent edge, tint, bright rim, shadow |
+| `GlassPanel` | The large glass sheet behind each screen |
+| `GlassButton` | Pill-shaped button with hover, pressed, focus and disabled looks |
+| `RoundedTextField` | Text field with round ends and a focus outline |
+| `ThinScrollBarUI` | Thin scroll bar for the guess history |
+| `GradientLabel` | Title with slowly moving colors |
+| `AnnouncementLabel` | Headline and detail text that pops in or shakes |
+| `HeatBar` | Cold to hot bar for the last guess |
+| `ConfettiPane` | Confetti layer above the window after a win |
+
+## 3. Screens
+
+The two screens are cards in a `CardLayout`, placed on the `WallpaperPanel`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Setup
+    Setup --> Setup: invalid settings
+    Setup --> Playing: Start Game
+    Playing --> Playing: wrong or invalid guess
+    Playing --> Won: correct guess
+    Playing --> Lost: no guesses left
+    Won --> Setup: Play again
+    Lost --> Setup: Play again
+```
+
+Playing, Won and Lost are all shown on the game screen. Quit is available on both
+screens and closes the program.
+
+## 4. Handling a guess
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant GUI as GuessingGameGUI
+    participant Game as GuessingGame
+    Player->>GUI: Enter key or Guess button
+    GUI->>GUI: read the text as a whole number
+    alt not a whole number
+        GUI-->>Player: "Oops!" message, no guess used
+    else whole number
+        GUI->>Game: guess(number)
+        Game-->>GUI: response text
+        alt out of range, guess not counted
+            GUI-->>Player: "Oops!" message, no guess used
+        else counted
+            GUI->>GUI: update history and counters
+            GUI-->>Player: hint, win or loss
+        end
+    end
+```
+
+`guess` returns only text, so the GUI finds out what happened like this:
+
+| Result | How the GUI knows |
+|---|---|
+| Out of range | `getNumGuessesTaken()` did not go up |
+| Game ended | `isGameOver()` is true |
+| Won | The game ended and the response starts with "Congratulation" |
+| Warmer or colder | The response contains "Getting Warmer" or "Getting Colder" |
+
+This means that changing the response text in `GuessingGame` also requires a change
+in `GuessingGameGUI`.
+
+## 5. Input rules
+
+| Input | Allowed values | Reason |
+|---|---|---|
+| Maximum number | 0 to 1,000,000,000 | `Random.nextInt(max + 1)` fails for a negative maximum, and `max + 1` must fit in an `int` |
+| Guesses allowed | 1 or more | `GuessingGame` would still accept one guess when given 0 |
+| Guess | 0 to the maximum | Checked by `GuessingGame`; other numbers are not counted |
+
+## 6. Heat bar
+
+The differential is the distance between the guess and the answer.
+
+```
+heat = 1 - differential / max
+```
+
+The bar is empty at 0 and full at 1. Two details matter:
+
+- `GuessingGame` does not update the differential on a correct guess, so the GUI
+  uses 0 for a win.
+- The exact differential is shown only after a loss. During the game it would give
+  the answer away: "Too low" with a differential of 7 means the answer is the guess
+  plus 7.
+
+## 7. Drawing the glass
+
+1. `WallpaperPanel` draws the background into a picture. It makes a blurred copy by
+   shrinking the picture and enlarging it again.
+2. `GlassPainter` finds where its component is on the wallpaper.
+3. For each pixel it calculates the distance to the nearest edge. Near the edge it
+   takes the color from further inside, which looks like a lens.
+4. It mixes in the tint color and adds a bright line around the rim.
+
+This work is done for every pixel, so the finished picture is kept. It is created
+again only when the size, position, tint or wallpaper changes.
+
+## 8. Animation
+
+Animations use `javax.swing.Timer`, which runs on the Swing event thread, so no
+extra threads or locks are needed.
+
+| Animation | Runs |
+|---|---|
+| Title colors | All the time |
+| Announcement pop or shake | 450 milliseconds after each message |
+| Heat bar | Until it reaches the new value |
+| Confetti | Until all pieces have fallen, or Play again is clicked |
+
+`ConfettiPane` is the glass pane of the window, so it is above everything else. It
+lets mouse clicks through to the buttons.
+
+## 9. Design decisions
+
+| Decision | Reason | Downside |
+|---|---|---|
+| Java Swing | Included in JDK 8, nothing to install | The glass look must be drawn by hand |
+| New `GuessingGame` object for each game | The maximum can change, and its setter is private | None for a small object |
+| Read results from the response text | `GuessingGame` stays unchanged | The GUI depends on the exact words |
+| Keep finished glass pictures | Repainting stays fast during animations | Uses some memory for each glass component |
+
+## 10. Testing
+
+There are no automated tests in this project yet. Check these cases by hand after a
+change:
+
+| Case | Expected result |
+|---|---|
+| Letters in any field | "Oops!" message, no crash |
+| Maximum of -3, or 0 guesses allowed | "Oops!" message, stays on setup |
+| Guess of 99 with a maximum of 10 | "Oops!" message, no guess used |
+| Maximum of 0, guess 0 | Win with confetti and a full heat bar |
+| Use all guesses without finding the answer | Loss, the answer is shown, input is locked |
+| Play again | Back to setup, and the next game starts empty |
+| More guesses than fit in the history | The list scrolls to the newest guess |
+
+## 11. Known limits and possible next steps
+
+- The first guess is compared with the maximum, because there is no earlier guess.
+  It therefore usually says "Getting Warmer". This comes from `GuessingGame`.
+- The fonts are Segoe UI and Segoe UI Black. Other systems use Java's default font.
+- Possible next steps: automated tests for `GuessingGame`, saved best scores, and a
+  setting to turn animations off.
