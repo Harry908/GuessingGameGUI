@@ -4,6 +4,10 @@ A desktop version of the console number guessing game. The game rules are in
 `src/GuessingGame.java` (unchanged from the homework). The window is in
 `src/GuessingGameGUI.java`.
 
+![A won game with confetti](demo/6-win.png)
+
+More pictures are in the [Screenshots](#screenshots) section.
+
 How it is built is explained in the [Technical Design Document](#technical-design-document) below.
 
 Requirements: JDK 8 or newer. No other libraries.
@@ -33,6 +37,22 @@ java -cp out GuessingGameGUI
    also not counted.
 3. When the game ends, the result is shown (the answer is revealed on a loss).
    Click Play again to return to the setup screen, or Quit to close the program.
+
+## Screenshots
+
+All pictures are in the `demo` folder.
+
+| Setup | Invalid setting |
+|---|---|
+| ![Setup screen](demo/1-setup.png) | ![Message for an invalid setting](demo/2-invalid-setting.png) |
+
+| Getting warmer | Getting colder |
+|---|---|
+| ![Hint for a warmer guess](demo/3-warmer.png) | ![Hint for a colder guess](demo/4-colder.png) |
+
+| Invalid guess | Loss |
+|---|---|
+| ![Message for an invalid guess](demo/5-invalid-guess.png) | ![Lost game with the answer shown](demo/7-loss.png) |
 
 # Technical Design Document
 

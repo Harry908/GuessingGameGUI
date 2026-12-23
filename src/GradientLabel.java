@@ -24,6 +24,9 @@ public class GradientLabel extends JLabel {
     // Length of one color change. The colors repeat after two of them.
     private static final int GRADIENT_LENGTH = 220;
 
+    private static final int SIDE_SPACE = 4;
+    private static final int SMALLEST_FONT_SIZE = 8;
+
     private int colorPosition = 0;
 
     public GradientLabel(String text, Font font) {
@@ -55,9 +58,9 @@ public class GradientLabel extends JLabel {
     public static void drawCenteredText(Graphics2D g, String text, Font font, int availableWidth, int baseline) {
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         FontMetrics metrics = g.getFontMetrics(font);
-        if (metrics.stringWidth(text) > availableWidth) {
-            float smallerSize = font.getSize2D() * availableWidth / metrics.stringWidth(text);
-            font = font.deriveFont(smallerSize);
+        // A small space is kept free on both sides, so the first and last letters are not cut off
+        while (metrics.stringWidth(text) > availableWidth - 2 * SIDE_SPACE && font.getSize() > SMALLEST_FONT_SIZE) {
+            font = font.deriveFont(font.getSize() - 1f);
             metrics = g.getFontMetrics(font);
         }
         g.setFont(font);
