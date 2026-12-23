@@ -12,8 +12,8 @@ public class GlassPanel extends JPanel {
     private static final int SHADOW_SIZE = 14;
     private static final int PADDING = 24;
 
-    // Mostly white, so that dark text on the glass is easy to read
-    private static final Color TINT = new Color(255, 255, 255, 145);
+    // Dark, so that light text on the glass is easy to read
+    private static final Color TINT = new Color(15, 15, 35, 140);
 
     private final GlassPainter glassPainter;
 

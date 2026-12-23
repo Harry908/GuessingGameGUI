@@ -7,7 +7,7 @@ import java.awt.image.BufferedImage;
 
 import javax.swing.JPanel;
 
-// The colorful background behind the glass.
+// The dark, colorful background behind the glass.
 // It also keeps a blurred copy of itself, which GlassPainter uses to draw frosted glass.
 public class WallpaperPanel extends JPanel {
 
@@ -45,14 +45,14 @@ public class WallpaperPanel extends JPanel {
         Graphics2D g = image.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        g.setPaint(new GradientPaint(0, 0, new Color(70, 120, 255), width, height, new Color(255, 120, 170)));
+        g.setPaint(new GradientPaint(0, 0, new Color(12, 14, 40), width, height, new Color(40, 12, 50)));
         g.fillRect(0, 0, width, height);
 
         // Circle positions and sizes are percentages of the window size
-        drawCircle(g, width, height, 5, 12, 75, new Color(60, 210, 240), new Color(50, 110, 250));
-        drawCircle(g, width, height, 95, 30, 65, new Color(190, 110, 255), new Color(110, 70, 235));
-        drawCircle(g, width, height, 5, 80, 70, new Color(255, 120, 190), new Color(150, 80, 240));
-        drawCircle(g, width, height, 92, 92, 70, new Color(255, 200, 100), new Color(255, 100, 120));
+        drawCircle(g, width, height, 5, 12, 75, new Color(20, 110, 150), new Color(15, 40, 120));
+        drawCircle(g, width, height, 95, 30, 65, new Color(100, 50, 180), new Color(45, 25, 110));
+        drawCircle(g, width, height, 5, 80, 70, new Color(150, 40, 110), new Color(70, 25, 110));
+        drawCircle(g, width, height, 92, 92, 70, new Color(170, 80, 50), new Color(110, 30, 60));
 
         g.dispose();
         return image;

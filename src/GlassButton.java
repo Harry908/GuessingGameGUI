@@ -16,11 +16,11 @@ public class GlassButton extends JButton {
     private static final int CORNER_RADIUS = 100;
 
     private static final Color MAIN_TINT = new Color(0, 95, 235, 215);
-    private static final Color CLEAR_TINT = new Color(255, 255, 255, 120);
-    private static final Color DISABLED_TINT = new Color(235, 235, 245, 150);
-    private static final Color DARK_TEXT = new Color(25, 25, 45);
-    private static final Color DISABLED_TEXT = new Color(110, 110, 130);
-    private static final Color HOVER_LIGHT = new Color(255, 255, 255, 45);
+    private static final Color CLEAR_TINT = new Color(75, 75, 105, 160);
+    private static final Color DISABLED_TINT = new Color(30, 30, 50, 190);
+    private static final Color NORMAL_TEXT = new Color(240, 240, 250);
+    private static final Color DISABLED_TEXT = new Color(150, 150, 175);
+    private static final Color HOVER_LIGHT = new Color(255, 255, 255, 30);
     private static final Color PRESSED_SHADE = new Color(0, 0, 40, 45);
 
     private final boolean mainButton;
@@ -52,7 +52,7 @@ public class GlassButton extends JButton {
     @Override
     protected void paintComponent(Graphics graphics) {
         Color tint = CLEAR_TINT;
-        Color textColor = DARK_TEXT;
+        Color textColor = NORMAL_TEXT;
         if (!isEnabled()) {
             tint = DISABLED_TINT;
             textColor = DISABLED_TEXT;

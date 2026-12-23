@@ -12,7 +12,7 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
 // A scroll bar without arrows: only a thin, round, see-through handle
 public class ThinScrollBarUI extends BasicScrollBarUI {
 
-    private static final Color HANDLE_COLOR = new Color(40, 40, 80, 110);
+    private static final Color HANDLE_COLOR = new Color(255, 255, 255, 110);
 
     @Override
     protected void paintTrack(Graphics g, JComponent component, Rectangle track) {

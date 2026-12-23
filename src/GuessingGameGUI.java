@@ -45,11 +45,11 @@ public class GuessingGameGUI {
     private static final Font TITLE_FONT = new Font("Segoe UI", Font.BOLD, 26);
     private static final Font NORMAL_FONT = new Font("Segoe UI", Font.PLAIN, 16);
     private static final Font BOLD_FONT = new Font("Segoe UI", Font.BOLD, 16);
-    private static final Color GOOD_COLOR = new Color(0, 90, 40);
-    private static final Color COLDER_COLOR = new Color(10, 60, 150);
-    private static final Color BAD_COLOR = new Color(160, 10, 30);
-    private static final Color WARNING_COLOR = new Color(125, 55, 0);
-    private static final Color TEXT_COLOR = new Color(25, 25, 45);
+    private static final Color GOOD_COLOR = new Color(110, 230, 150);
+    private static final Color COLDER_COLOR = new Color(120, 190, 255);
+    private static final Color BAD_COLOR = new Color(255, 135, 145);
+    private static final Color WARNING_COLOR = new Color(255, 190, 100);
+    private static final Color TEXT_COLOR = new Color(240, 240, 250);
 
     // The model: a new GuessingGame object is created for every game
     private GuessingGame game;
